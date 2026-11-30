@@ -1,0 +1,337 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Temas Beco: azul profundo na vitrine, superfícies claras nos cadastros. */
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Tokens da Beco Suplementos.
+ * Cor, tipografia, espaçamento, raio e sombra vêm daqui. Componentes usam as
+ * classes geradas (bg-card, text-primary, rounded-lg, shadow-glow...) e a
+ * escala padrão do Tailwind para tamanhos de texto e espaçamento.
+ */
+
+@theme inline {
+  /* Manrope nos títulos; Archivo nos formulários e textos. */
+  --font-sans: var(--font-archivo), "Segoe UI", system-ui, sans-serif;
+  --font-display: var(--font-heading), "Segoe UI", system-ui, sans-serif;
+
+  /* Cores semânticas */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-unavailable: var(--unavailable);
+  --color-media: var(--media);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-whatsapp: var(--whatsapp);
+  --color-ink-foreground: var(--ink-foreground);
+
+  /* Raios: botões md, cartões lg, chips full */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.5rem;
+  --radius-4xl: 1.5rem;
+
+  /* Profundidade */
+  --shadow-card: 0 1px 3px rgb(11 29 57 / 0.04), 0 8px 24px -16px rgb(11 29 57 / 0.18);
+  --shadow-raised: 0 4px 8px rgb(11 29 57 / 0.04), 0 16px 32px -16px rgb(11 29 57 / 0.24);
+  --shadow-glow: 0 4px 12px -6px rgb(11 29 57 / 0.25);
+  --shadow-bar: 0 1px 0 rgb(11 29 57 / 0.08), 0 8px 20px -16px rgb(11 29 57 / 0.2);
+  /* Sombra sólida deslocada, como os selos dos posts da loja */
+  --shadow-pop: 4px 4px 0 #121212;
+
+  /* Movimento */
+  --animate-marquee: marquee 38s linear infinite;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+
+  /* Espaçamento de layout */
+  --container-store: 75rem;
+  --container-shop: 87.5rem;
+  --spacing-gutter: var(--gutter);
+  --spacing-control: 2.75rem;
+  --spacing-control-sm: 2.75rem;
+  --spacing-control-inset: 0.75rem;
+}
+
+:root {
+  --radius: 0.75rem;
+  /* Canto do painel colorido da tela de login */
+  --radius-panel: 2rem;
+  --gutter: 0.875rem;
+
+  /* Branco das embalagens e azul profundo com o amarelo do logotipo. */
+  --background: #f3f6fb;
+  --surface: #ffffff;
+  --card: #ffffff;
+  --card-foreground: #10233f;
+  --popover: #ffffff;
+  --popover-foreground: #10233f;
+  --media: #eef2f7;
+  --foreground: #10233f;
+
+  /* Amarelo Beco: fundo de destaque e ação principal, sempre com texto preto */
+  --primary: #fccc00;
+  --primary-hover: #f0c000;
+  --primary-foreground: #121212;
+
+  /* Azul Beco: navegação, vitrine e ações secundárias. */
+  --ink: #0b1d39;
+  --ink-foreground: #ffffff;
+
+  /* Verde oficial do WhatsApp, só no atalho de contato */
+  --whatsapp: #25d366;
+
+  --secondary: #eaf0f8;
+  --secondary-foreground: #10233f;
+  --muted: #eaf0f8;
+  --muted-foreground: #526078;
+  --accent: #fff3bf;
+  --accent-foreground: #121212;
+  --destructive: #ae2116;
+  --warning: #946200;
+  --border: #dfe6f0;
+  --input: #b8c5d8;
+  --ring: #204c8a;
+  --success: #11632d;
+  --unavailable: #526078;
+
+  /* Exigidos por componentes do shadcn/ui que não usamos agora */
+  --chart-1: #fccc00;
+  --chart-2: #121212;
+  --chart-3: #57544c;
+  --chart-4: #15803d;
+  --chart-5: #c42b1c;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #121212;
+  --sidebar-primary: #fccc00;
+  --sidebar-primary-foreground: #121212;
+  --sidebar-accent: #efede6;
+  --sidebar-accent-foreground: #121212;
+  --sidebar-border: #e3e0d6;
+  --sidebar-ring: #121212;
+}
+
+/* Navegação e rodapé em azul profundo, foco amarelo. */
+.theme-ink {
+  --background: #0b1d39;
+  --surface: #0b1d39;
+  --card: #132b4d;
+  --card-foreground: #ffffff;
+  --foreground: #ffffff;
+  --muted: #193456;
+  --muted-foreground: #b9c9e0;
+  --border: #294365;
+  --input: #496483;
+  --ring: #fccc00;
+  color: var(--foreground);
+}
+
+/* Prateleira de produtos: o azul enquadra as fotos e os cards brancos. */
+.theme-listing {
+  --background: #0b1d39;
+  --foreground: #ffffff;
+  --muted-foreground: #b9c9e0;
+  --border: #294365;
+  --input: #496483;
+  --ring: #fccc00;
+  color: var(--foreground);
+  background-color: var(--ink);
+}
+
+/* Superfícies brancas dentro de áreas escuras (cards, campos): voltam aos tokens claros */
+.theme-card {
+  --background: #ffffff;
+  --surface: #ffffff;
+  --card: #ffffff;
+  --card-foreground: #10233f;
+  --popover: #ffffff;
+  --popover-foreground: #10233f;
+  --foreground: #10233f;
+  --muted: #eaf0f8;
+  --muted-foreground: #526078;
+  --border: #dfe6f0;
+  --input: #b8c5d8;
+  --ring: #204c8a;
+  color: var(--card-foreground);
+}
+
+/* Áreas amarelas (cabeçalho, banner, passos): texto e foco pretos */
+.theme-yellow {
+  --background: #fccc00;
+  --foreground: #121212;
+  --muted-foreground: #3d3a30;
+  --border: rgb(18 18 18 / 0.18);
+  --ring: #121212;
+  color: var(--foreground);
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --gutter: 1.25rem;
+  }
+}
+
+/* Títulos compactos, com peso e caixa natural. */
+@utility font-headline {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+
+/* Rótulo curto acima de títulos e marcas */
+@utility eyebrow {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* Fundo do banner: amarelo claro atrás do texto, esquentando até o amarelo Beco do lado da foto */
+@utility bg-hero {
+  background-color: var(--primary);
+  background-image:
+    radial-gradient(ellipse 55% 65% at 30% 45%, rgb(255 255 255 / 0.22), transparent 70%),
+    linear-gradient(115deg, #ffe680 0%, #ffda45 40%, var(--primary) 70%, #f2bd00 100%);
+}
+
+/* Etiqueta amarela com texto preto (rótulos de seção) */
+@utility tag {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-sm);
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  padding: 0.25rem 0.5rem;
+}
+
+/* Etiqueta preta com texto amarelo (rótulos sobre fundo amarelo) */
+@utility tag-ink {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-sm);
+  background-color: var(--ink);
+  color: var(--primary);
+  padding: 0.25rem 0.5rem;
+}
+
+/* Textura discreta das seções: linhas finas */
+@utility texture-grain {
+  background-image: repeating-linear-gradient(
+    120deg,
+    rgb(18 18 18 / 0.035) 0 1px,
+    transparent 1px 0.6rem
+  );
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply bg-background font-sans;
+    color-scheme: light;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    @apply bg-background text-base text-foreground antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  p,
+  dd {
+    overflow-wrap: anywhere;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* Notificações compartilham as cores, fontes e raios da Beco. */
+.beco-toast-container {
+  --toastify-toast-width: 24rem;
+  --toastify-toast-bd-radius: var(--radius-xl);
+  --toastify-toast-shadow: var(--shadow-raised);
+  --toastify-font-family: var(--font-sans);
+  --toastify-text-color-light: var(--foreground);
+  --toastify-color-info: var(--ring);
+  --toastify-color-success: var(--success);
+  --toastify-color-warning: var(--warning);
+  --toastify-color-error: var(--destructive);
+  --toastify-color-progress-light: var(--primary);
+  --toastify-spinner-color: var(--ring);
+  width: var(--toastify-toast-width);
+  max-width: calc(100vw - 1.5rem);
+  padding: 0;
+}
+.beco-toast-container.Toastify__toast-container--top-right {
+  top: max(1rem, env(safe-area-inset-top));
+  right: max(0.75rem, env(safe-area-inset-right));
+  left: auto;
+}
+.beco-toast-container .beco-toast {
+  margin-bottom: 0.75rem;
+  padding: 1rem 3.75rem 1rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.beco-toast.Toastify__toast--success { border-left: 4px solid var(--success); }
+.beco-toast.Toastify__toast--error { border-left: 4px solid var(--destructive); }
+.beco-toast.Toastify__toast--warning { border-left: 4px solid var(--warning); }
+.beco-toast.Toastify__toast--info { border-left: 4px solid var(--ring); }
+.beco-toast.Toastify__toast--success .Toastify__toast-icon { color: var(--success); }
+.beco-toast.Toastify__toast--error .Toastify__toast-icon { color: var(--destructive); }
+.beco-toast.Toastify__toast--warning .Toastify__toast-icon { color: var(--warning); }
+.beco-toast.Toastify__toast--info .Toastify__toast-icon { color: var(--ring); }
+.beco-toast-enter { animation: beco-toast-in 160ms ease-out both; }
+.beco-toast-exit { animation: beco-toast-out 120ms ease-in both; }
+@keyframes beco-toast-in {
+  from { opacity: 0; transform: translateY(-0.5rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes beco-toast-out {
+  to { opacity: 0; transform: translateY(-0.25rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .beco-toast-enter,
+  .beco-toast-exit { animation-duration: 1ms; }
+}
