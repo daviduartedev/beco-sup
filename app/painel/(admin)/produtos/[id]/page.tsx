@@ -5,6 +5,7 @@ import { ProductForm } from "@/components/admin/product-form";
 import { LinkButton } from "@/components/ui/button";
 import { getAdminProduct, listAdminCategories } from "@/lib/admin";
 import { versionLabel } from "@/lib/catalog";
+import { uploadLimits } from "@/lib/upload-policy";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -38,6 +39,7 @@ export default async function EditProductPage({ params, searchParams }: PageProp
         {version && <p className="mt-1 text-muted-foreground">{version}</p>}
       </div>
       <ProductForm
+        limits={uploadLimits()}
         product={product}
         categories={categories.map(({ id: categoryId, name }) => ({ id: categoryId, name }))}
         notice={notice}

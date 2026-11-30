@@ -3,6 +3,7 @@ import { ArrowLeftIcon } from "lucide-react";
 import { ProductForm } from "@/components/admin/product-form";
 import { LinkButton } from "@/components/ui/button";
 import { listAdminCategories } from "@/lib/admin";
+import { uploadLimits } from "@/lib/upload-policy";
 
 export default async function NewProductPage() {
   const categories = await listAdminCategories();
@@ -27,7 +28,7 @@ export default async function NewProductPage() {
           </a>
         </p>
       ) : (
-        <ProductForm categories={categories.map(({ id, name }) => ({ id, name }))} />
+        <ProductForm categories={categories.map(({ id, name }) => ({ id, name }))} limits={uploadLimits()} />
       )}
     </div>
   );

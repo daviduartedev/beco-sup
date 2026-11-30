@@ -18,11 +18,13 @@ import { ToastNotice } from "@/components/feedback/toast-notice";
 import { notify, type NotificationKind } from "@/lib/notifications";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
 import { UnsavedChangesGuard } from "@/components/admin/unsaved-changes-guard";
+import { MB, type UploadLimits } from "@/lib/upload-limits";
 
 type Props = {
   product?: AdminProduct;
   categories: { id: string; name: string }[];
   notice?: { kind: NotificationKind; text: string; queryKey?: string };
+  limits: UploadLimits;
 };
 
 function FieldError({ id, message }: { id: string; message?: string }) {
@@ -45,12 +47,12 @@ function formSnapshot(form: HTMLFormElement) {
   return JSON.stringify([...new FormData(form)].filter(([key, value]) => key !== "updated_at" && key !== "id" && !(value instanceof File && value.size === 0)).map(([key, value]) => [key, value instanceof File ? [value.name, value.size, value.lastModified, value.type] : value]));
 }
 
-function imageError(files: File[]) {
-  if (files.some((file) => !["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024)) return "Envie JPG, PNG ou WebP com até 5 MB por foto.";
-  if (files.reduce((sum, file) => sum + file.size, 0) > 25 * 1024 * 1024) return "Envie até 25 MB de fotos por vez.";
+function imageError(files: File[], limits: UploadLimits) {
+  if (files.some((file) => !["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > limits.fileMb * MB)) return `Envie JPG, PNG ou WebP com até ${limits.fileMb} MB por foto.`;
+  if (files.reduce((sum, file) => sum + file.size, 0) > limits.totalMb * MB) return `Envie até ${limits.totalMb} MB de fotos por vez.`;
 }
 
-export function ProductForm({ product, categories, notice }: Props) {
+export function ProductForm({ product, categories, notice, limits }: Props) {
   const [state, onSubmit, pending] = useFormAction(saveProduct);
   const [initialized, setInitialized] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
@@ -118,9 +120,9 @@ export function ProductForm({ product, categories, notice }: Props) {
 
   function submitProduct(event: FormEvent<HTMLFormElement>) {
     const uploads = [...new FormData(event.currentTarget).values()].filter((value): value is File => value instanceof File);
-    if (uploads.reduce((sum, file) => sum + file.size, 0) > 25 * 1024 * 1024) {
+    if (uploads.reduce((sum, file) => sum + file.size, 0) > limits.totalMb * MB) {
       event.preventDefault();
-      notify.warning("Envie até 25 MB de fotos por vez. Reduza a seleção e tente novamente.", "limite-fotos");
+      notify.warning(`Envie até ${limits.totalMb} MB de fotos por vez. Reduza a seleção e tente novamente.`, "limite-fotos");
       statusRef.current?.focus();
       return;
     }
@@ -204,7 +206,7 @@ export function ProductForm({ product, categories, notice }: Props) {
             <h2 id="fotos" className="font-headline text-xl">
               Fotos
             </h2>
-            <p className="mt-1 text-sm text-muted-foreground">JPG, PNG ou WebP com até 5 MB por foto e 25 MB por envio. Prefira fotos reais da embalagem e do rótulo.</p>
+            <p className="mt-1 text-sm text-muted-foreground">JPG, PNG ou WebP com até {limits.fileMb} MB por foto e {limits.totalMb} MB por envio. Prefira fotos reais da embalagem e do rótulo.</p>
 
             <div className="mt-5 grid min-w-0 grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-[10rem_minmax(0,1fr)]">
               <div className="aspect-square overflow-hidden rounded-md border border-border bg-media">
@@ -225,7 +227,7 @@ export function ProductForm({ product, categories, notice }: Props) {
                   aria-describedby={describedBy("cover")}
                   onChange={(event) => {
                     const file = event.currentTarget.files?.[0];
-                    const error = imageError(file ? [file] : []);
+                    const error = imageError(file ? [file] : [], limits);
                     setUploadErrors((previous) => ({ ...previous, cover: error }));
                     if (error) {
                       event.currentTarget.value = "";
@@ -274,7 +276,7 @@ export function ProductForm({ product, categories, notice }: Props) {
                 aria-describedby={describedBy("gallery")}
                 onChange={(event) => {
                   const files = [...(event.currentTarget.files ?? [])];
-                  const error = imageError(files);
+                  const error = imageError(files, limits);
                   setUploadErrors((previous) => ({ ...previous, gallery: error }));
                   if (error) { event.currentTarget.value = ""; setGalleryNames([]); notify.warning(error, "foto-invalida"); return; }
                   setGalleryNames(files.map((file) => file.name));

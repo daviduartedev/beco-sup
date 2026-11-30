@@ -7,11 +7,11 @@ const BUCKET = "uploads";
 
 function storage() {
   return new S3Client({
-    endpoint: serverEnv("AWS_ENDPOINT_URL_S3"),
-    region: serverEnv("AWS_REGION"),
+    endpoint: serverEnv("BECO_STORAGE_ENDPOINT", "AWS_ENDPOINT_URL_S3"),
+    region: serverEnv("BECO_STORAGE_REGION", "AWS_REGION"),
     credentials: {
-      accessKeyId: serverEnv("AWS_ACCESS_KEY_ID"),
-      secretAccessKey: serverEnv("AWS_SECRET_ACCESS_KEY"),
+      accessKeyId: serverEnv("BECO_STORAGE_ACCESS_KEY_ID", "AWS_ACCESS_KEY_ID"),
+      secretAccessKey: serverEnv("BECO_STORAGE_SECRET_ACCESS_KEY", "AWS_SECRET_ACCESS_KEY"),
     },
     forcePathStyle: true,
     requestHandler: new FetchHttpHandler(),

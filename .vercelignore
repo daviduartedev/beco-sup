@@ -1,0 +1,15 @@
+.git
+.env*
+!.env.example
+.dev.vars*
+!.dev.vars.example
+.neon
+.playwright-cli
+.wrangler
+.open-next
+.next
+node_modules
+*.tsbuildinfo
+next-env.d.ts
+supabase/.temp
+supabase/.branches

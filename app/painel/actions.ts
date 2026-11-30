@@ -7,11 +7,11 @@ import { getAuth } from "@/lib/auth";
 import { parsePrice, slugify } from "@/lib/catalog";
 import { database, databaseTransaction } from "@/lib/db";
 import { deletePhotos, uploadPhoto } from "@/lib/storage";
+import { MB } from "@/lib/upload-limits";
+import { uploadLimits } from "@/lib/upload-policy";
 
 export type FormState = { error?: string; fieldErrors?: Record<string, string>; success?: string; saved?: boolean; notificationKind?: "success" | "error" | "warning" | "info" };
 const IMAGE_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 
 function text(form: FormData, key: string) {
   const value = form.get(key);
@@ -53,6 +53,7 @@ export async function signOut() {
 
 export async function saveProduct(_prev: FormState, form: FormData): Promise<FormState> {
   await requireAdmin();
+  const limits = uploadLimits();
   const existingId = text(form, "id");
   const intent = text(form, "intent");
   const name = text(form, "name");
@@ -78,11 +79,11 @@ export async function saveProduct(_prev: FormState, form: FormData): Promise<For
   if (description && description.length > 2000) fieldErrors.description = "Use até 2.000 caracteres.";
   if (price === "invalido" || (typeof price === "number" && price > 10000000)) fieldErrors.price = "Use um valor até R$ 100.000,00 ou deixe em branco.";
   for (const file of uploads) {
-    if (!IMAGE_TYPES[file.type] || file.size > MAX_IMAGE_BYTES) {
-      fieldErrors[file === cover ? "cover" : "gallery"] = "Envie JPG, PNG ou WebP com até 5 MB por foto.";
+    if (!IMAGE_TYPES[file.type] || file.size > limits.fileMb * MB) {
+      fieldErrors[file === cover ? "cover" : "gallery"] = `Envie JPG, PNG ou WebP com até ${limits.fileMb} MB por foto.`;
     }
   }
-  if (uploads.reduce((sum, file) => sum + file.size, 0) > MAX_UPLOAD_BYTES) fieldErrors.gallery = "Envie até 25 MB de fotos por vez.";
+  if (uploads.reduce((sum, file) => sum + file.size, 0) > limits.totalMb * MB) fieldErrors.gallery = `Envie até ${limits.totalMb} MB de fotos por vez.`;
   if (Object.keys(fieldErrors).length) return { error: "Corrija os campos destacados para salvar.", fieldErrors };
 
   const current = existingId ? await getAdminProduct(existingId) : null;

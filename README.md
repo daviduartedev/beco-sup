@@ -33,6 +33,18 @@ Marcas, preços e fotos do seed são fictícios e servem apenas para testes. A v
 
 Para o preview do Workers, copie as credenciais Neon e o segredo de sessão para `.dev.vars`. Na publicação no Cloudflare, configure-os como segredos do Worker. `.env.local`, `.dev.vars` e `.neon` ficam fora do Git.
 
+## Publicação na Vercel
+
+Use o projeto `beco-sup` da equipe `duartedavibjj-4486s-projects`, com Node.js 24, instalação por `npm ci` e build por `npm run build`.
+
+Configure `DATABASE_URL`, `NEON_AUTH_BASE_URL` e `NEON_AUTH_COOKIE_SECRET` como variáveis de servidor. Para as fotos, copie as credenciais Neon para `BECO_STORAGE_ACCESS_KEY_ID`, `BECO_STORAGE_SECRET_ACCESS_KEY`, `BECO_STORAGE_ENDPOINT` e `BECO_STORAGE_REGION`. No Cloudflare e no desenvolvimento, os nomes `AWS_*` continuam aceitos.
+
+Autorize o domínio publicado no Neon Auth, usando `neon neon-auth domain add https://seu-dominio --project-id withered-rain-41244487 --branch production`. O painel continua em `/painel`, com os mesmos usuários do Neon.
+
+Na Vercel, o painel aceita até 4 MB por foto e 4 MB por envio, com validação no formulário e no servidor, para respeitar o limite padrão das funções. É possível enviar mais fotos em salvamentos separados. O limite no Cloudflare permanece em 5 MB por foto e 25 MB por envio.
+
+`.vercelignore` impede o envio de credenciais locais, caches e logs na publicação pela CLI.
+
 ## Catálogo e painel
 
 A página inicial abre no catálogo, com busca, categorias, ordenação e carrinho. Os filtros ficam na URL. A vitrine e a página do produto consultam os cadastros publicados na próxima visita ou recarga.
