@@ -9,9 +9,18 @@ import { database, databaseTransaction } from "@/lib/db";
 import { deletePhotos, uploadPhoto } from "@/lib/storage";
 import { MB } from "@/lib/upload-limits";
 import { uploadLimits } from "@/lib/upload-policy";
+import { serverEnv } from "@/lib/env";
 
 export type FormState = { error?: string; fieldErrors?: Record<string, string>; success?: string; saved?: boolean; notificationKind?: "success" | "error" | "warning" | "info" };
 const IMAGE_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+
+function safeErrorMessage(error: unknown) {
+  let message = error instanceof Error ? error.message : "Erro sem detalhes.";
+  for (const key of ["DATABASE_URL", "NEON_AUTH_COOKIE_SECRET", "BECO_STORAGE_ACCESS_KEY_ID", "BECO_STORAGE_SECRET_ACCESS_KEY", "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY"]) {
+    try { const value = serverEnv(key); message = message.split(value).join("[redacted]"); } catch { /* Variável de outra plataforma. */ }
+  }
+  return message.replace(/https?:\/\/\S+/g, "[endpoint]").slice(0, 500);
+}
 
 function text(form: FormData, key: string) {
   const value = form.get(key);
@@ -146,7 +155,7 @@ export async function saveProduct(_prev: FormState, form: FormData): Promise<For
   } catch (error) {
     await cleanup(staged);
     const conflict = error instanceof Error && error.message === "BECO_EDIT_CONFLICT";
-    if (!conflict) console.error("Falha ao salvar no Neon", { name: error instanceof Error ? error.name : "erro", code: (error as { code?: string }).code });
+    if (!conflict) console.error("Falha ao salvar no Neon", { name: error instanceof Error ? error.name : "erro", code: (error as { code?: string }).code, message: safeErrorMessage(error) });
     return { notificationKind: conflict ? "warning" : "error", error: conflict
       ? "Outra alteração foi salva neste produto. Recarregue a página antes de tentar novamente."
       : "Não foi possível salvar o produto e as fotos. Os dados anteriores foram preservados. Tente novamente." };

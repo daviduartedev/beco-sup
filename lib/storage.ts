@@ -14,7 +14,8 @@ function storage() {
       secretAccessKey: serverEnv("BECO_STORAGE_SECRET_ACCESS_KEY", "AWS_SECRET_ACCESS_KEY"),
     },
     forcePathStyle: true,
-    requestHandler: new FetchHttpHandler(),
+    // Na Vercel, preserve o transporte HTTP nativo do SDK para Node.js.
+    requestHandler: process.env.VERCEL === "1" ? undefined : new FetchHttpHandler(),
     requestChecksumCalculation: "WHEN_REQUIRED",
     responseChecksumValidation: "WHEN_REQUIRED",
   });
