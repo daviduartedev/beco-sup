@@ -1,17 +1,54 @@
 # Beco Suplementos
 
+Next.js no Cloudflare Workers via OpenNext. Banco PostgreSQL, autenticação e fotos no Neon.
+
 Requer Node.js 24.11 ou superior e npm.
 
-- `npm ci` instala as dependências.
-- `npm run dev` inicia o servidor de desenvolvimento do Next.js.
-- `npm run typecheck` gera os tipos de rotas e verifica o TypeScript.
-- `npm run build:worker` gera o Worker via OpenNext.
-- `npm run preview -- --port 8787` inicia o preview local no runtime do Cloudflare Workers.
+## Configuração
 
-Em Windows, consulte as orientações de compatibilidade do [OpenNext](https://opennext.js.org/cloudflare/get-started).
+O workspace está vinculado ao projeto Neon `withered-rain-41244487`, organização `org-jolly-cell-78469535`, branch `production`. Os serviços estão declarados em `neon.ts`. O bucket `uploads` é privado.
 
-## Conexão de teste com o Supabase
+1. Rode `npm ci`.
+2. Autentique com `neon login` e execute `neon deploy` para provisionar os serviços e preencher `.env.local`.
+3. Configure `NEON_AUTH_COOKIE_SECRET` em `.env.local`, com um valor aleatório de pelo menos 32 caracteres.
+4. Execute `npm run db:migrate` para aplicar as migrações em transação. A CLI usa a conexão direta nas migrações. A aplicação usa a conexão pooled.
+5. Autorize a origem de desenvolvimento no Neon Auth, por exemplo `neon neon-auth domain add http://localhost:3100`.
+6. O bootstrap `npm run db:contas` cria os perfis documentados de teste enquanto o cadastro no Neon Auth estiver habilitado. A senha gerada fica em `.env.local`. Depois do bootstrap, mantenha novos cadastros desligados no Neon Auth. Contas administrativas precisam de um registro em `public.admins`.
 
-1. No projeto Supabase de teste, aplique a migração SQL em `supabase/migrations` pelo SQL Editor. A função executa uma leitura constante, sem acessar dados do catálogo.
-2. Copie `.dev.vars.example` para `.dev.vars` e preencha a URL e a chave publicável do projeto. Para outro ambiente do Worker, configure os mesmos nomes nas variáveis desse ambiente.
-3. Rode o build e inicie o preview. Acesse `/api/health/supabase` para verificar a leitura. O resultado esperado é HTTP 200 com `{"status":"ok"}`. O endpoint também informa configuração ausente, configuração inválida ou falha de leitura.
+`npm run db:seed` é opcional. Cria categorias e três produtos de teste com as fotos locais. Preserva produtos já existentes. Os créditos das fotos estão em `supabase/seed/fotos/CREDITOS.md`.
+
+Marcas, preços e fotos do seed são fictícios e servem apenas para testes. A vitrine deve usar os produtos e as imagens reais aprovados pela Beco.
+
+## Execução e validação
+
+- `npm run dev -- --port 3100` inicia o desenvolvimento.
+- `npm run build` gera o build do Next.js.
+- `npm run start -- --port 3100` serve esse build localmente.
+- `npm run build:worker` empacota a aplicação via OpenNext.
+- `npm run preview -- --port 8787` executa o Worker local.
+- `npm test` verifica busca, filtros, preços, mensagens do WhatsApp e regressões do carrinho, incluindo sincronização entre abas e armazenamento indisponível.
+- `npm run typecheck` verifica o TypeScript.
+- `npm run check:ui` verifica textos e raios.
+- `/api/health/neon` verifica uma leitura real no banco.
+
+Para o preview do Workers, copie as credenciais Neon e o segredo de sessão para `.dev.vars`. Na publicação no Cloudflare, configure-os como segredos do Worker. `.env.local`, `.dev.vars` e `.neon` ficam fora do Git.
+
+## Catálogo e painel
+
+A página inicial abre no catálogo, com busca, categorias, ordenação e carrinho. Os filtros ficam na URL. A vitrine e a página do produto consultam os cadastros publicados na próxima visita ou recarga.
+
+O tema usa azul profundo com o amarelo Beco, Manrope nos títulos e Archivo nos textos. O cabeçalho claro reúne busca, atendimento e carrinho, com navegação por categorias em uma faixa própria. O banner amarelo em gradiente integra a foto da Beco e é seguido pelas orientações de compra. O catálogo usa fundo claro e prioriza duas colunas no celular. No painel, as ações de produto ficam à direita no desktop e no rodapé fixo no celular.
+
+O painel em `/painel` permite gerenciar categorias, produtos, capa e fotos adicionais. Cada combinação de tamanho e sabor tem cadastro e link próprios. Publicar exige nome, marca, categoria, capa e disponibilidade. As ações de escrita conferem a sessão e a autorização administrativa no servidor.
+
+O acesso administrativo é feito digitando `/painel` diretamente. A loja pública não exibe links para o painel no cabeçalho ou no rodapé.
+
+O catálogo mostra os filtros aplicados, permite removê-los separadamente e mantém categoria e ordenação no histórico do navegador. A seção Como comprar explica o carrinho, o subtotal estimado e o envio pelo WhatsApp.
+
+O painel mostra os requisitos para publicar, valida fotos antes do envio e protege alterações não salvas. Enter nos campos de texto e Ctrl / ⌘ + S salvam sem publicar rascunhos. Exclusões exigem confirmação; categorias com produtos não podem ser excluídas. O guia em `/painel/ajuda` explica os fluxos. As notificações usam React Toastify.
+
+Dados e referências das fotos são salvos em transação. Edições concorrentes são recusadas para evitar sobrescrever dados. Fotos de rascunhos e ocultos exigem acesso administrativo em `/midia`. O bucket permanece privado.
+
+O carrinho é salvo no navegador. O WhatsApp recebe produto, versão, quantidade e subtotal estimado. `NEXT_PUBLIC_WHATSAPP_NUMBER` pode substituir o número da loja no build. Endereço e horário ainda precisam de confirmação da Beco.
+
+As migrações Supabase anteriores permanecem como histórico em `supabase/migrations`. O backend atual usa as migrações em `database/migrations`.
