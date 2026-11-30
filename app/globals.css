@@ -227,6 +227,19 @@
     linear-gradient(115deg, #ffe680 0%, #ffda45 40%, var(--primary) 70%, #f2bd00 100%);
 }
 
+/* A transição curva dissolve o cenário na lateral sem lavar o rosto. */
+@utility mask-beco-photo {
+  mask-image: radial-gradient(
+    ellipse 100% 165% at 100% 55%,
+    #000 47%,
+    rgb(0 0 0 / 0.96) 57%,
+    rgb(0 0 0 / 0.74) 68%,
+    rgb(0 0 0 / 0.38) 80%,
+    rgb(0 0 0 / 0.12) 90%,
+    transparent 100%
+  );
+}
+
 /* Etiqueta amarela com texto preto (rótulos de seção) */
 @utility tag {
   display: inline-flex;
