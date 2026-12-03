@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, type FormEvent, type MouseEvent } from "react";
-import { HeadphonesIcon, LayoutGridIcon, SearchIcon, ShoppingBagIcon, XIcon } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
+import { ChevronLeftIcon, ChevronRightIcon, HeadphonesIcon, LayoutGridIcon, SearchIcon, ShoppingBagIcon, XIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { itemsText, useCart } from "@/components/store/cart-provider";
@@ -29,6 +29,37 @@ export function SiteHeader({ query, activeCategory, onQueryChange, onSearchSubmi
   const [localQuery, setLocalQuery] = useState("");
   const value = query ?? localQuery;
   const navigation = [{ id: ALL_CATEGORIES, name: "Todos os produtos" }, ...categories];
+
+  const rail = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ left: false, right: false });
+
+  useEffect(() => {
+    const track = rail.current!;
+    function measure() {
+      const left = track.scrollLeft > 1;
+      const right = track.scrollLeft + track.clientWidth < track.scrollWidth - 1;
+      setEdges((prev) => prev.left === left && prev.right === right ? prev : { left, right });
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(track);
+    observer.observe(track.firstElementChild!);
+    track.addEventListener("scroll", measure);
+    const active = track.querySelector<HTMLElement>('[aria-current="page"]');
+    if (active) track.scrollLeft = active.offsetLeft - (track.clientWidth - active.offsetWidth) / 2;
+    measure();
+    return () => {
+      observer.disconnect();
+      track.removeEventListener("scroll", measure);
+    };
+  }, [activeCategory, categories]);
+
+  function scrollCategories(direction: number) {
+    const track = rail.current!;
+    track.scrollBy({
+      left: direction * (track.clientWidth - 112),
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
+  }
 
   function change(next: string) {
     setLocalQuery(next);
@@ -88,13 +119,30 @@ export function SiteHeader({ query, activeCategory, onQueryChange, onSearchSubmi
         </div>
 
         <nav aria-label="Categorias de produtos" className="border-t border-border/60">
-          <div className="mx-auto flex max-w-shop gap-1 overflow-x-auto px-gutter [scrollbar-width:thin] md:justify-between">
-            {navigation.map((item, index) => (
-              <a key={item.id} href={item.id === ALL_CATEGORIES ? "/#catalogo" : "/?categoria=" + encodeURIComponent(item.id) + "#catalogo"} onClick={(event) => category(event, item.id)} aria-current={activeCategory === item.id ? "page" : undefined} className="flex min-h-12 shrink-0 items-center gap-2 border-b-2 border-transparent px-3 text-sm font-medium whitespace-nowrap outline-none hover:border-primary hover:text-foreground focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring aria-[current=page]:border-primary aria-[current=page]:font-semibold">
-                {index === 0 && <LayoutGridIcon aria-hidden className="size-4" />}
-                {item.name}
-              </a>
-            ))}
+          <div className="mx-auto max-w-shop px-gutter">
+            <div className="relative">
+              <div ref={rail} className="relative scroll-px-14 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <div className="flex w-max min-w-full gap-1 md:justify-between">
+                  {navigation.map((item, index) => (
+                    <a key={item.id} href={item.id === ALL_CATEGORIES ? "/#catalogo" : "/?categoria=" + encodeURIComponent(item.id) + "#catalogo"} onClick={(event) => category(event, item.id)} aria-current={activeCategory === item.id ? "page" : undefined} className="flex min-h-12 shrink-0 items-center gap-2 border-b-2 border-transparent px-3 text-sm font-medium max-w-[calc(100vw-9rem)] text-center leading-tight sm:max-w-none outline-none hover:border-primary hover:text-foreground focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring aria-[current=page]:border-primary aria-[current=page]:font-semibold">
+                      {index === 0 && <LayoutGridIcon aria-hidden className="size-4" />}
+                      {item.name}
+                    </a>
+                  ))}
+                </div>
+              </div>
+              {(["left", "right"] as const).map((side) => {
+                const back = side === "left";
+                const Icon = back ? ChevronLeftIcon : ChevronRightIcon;
+                return (
+                  <div key={side} hidden={!edges[side]} className={`pointer-events-none absolute inset-y-0 flex w-16 items-center from-card from-60% to-transparent ${back ? "left-0 bg-linear-to-r" : "right-0 justify-end bg-linear-to-l"}`}>
+                    <button type="button" aria-label={back ? "Categorias anteriores" : "Próximas categorias"} onClick={() => scrollCategories(back ? -1 : 1)} className="group pointer-events-auto grid size-11 cursor-pointer place-items-center rounded-lg focus-visible:ring-3 focus-visible:ring-ring">
+                      <Icon aria-hidden className="size-8 rounded-lg border border-border bg-card p-1.5 shadow-sm group-hover:border-primary group-hover:bg-primary" />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </nav>
       </header>

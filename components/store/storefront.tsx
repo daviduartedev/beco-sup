@@ -22,16 +22,24 @@ import {
   type SortOrder,
 } from "@/lib/catalog";
 
+const PAGE_SIZE = 12;
+
+function parsePage(value?: string | null) {
+  const page = Number(value);
+  return Number.isSafeInteger(page) && page > 0 ? page : 1;
+}
+
 /** Mantém busca, categoria e ordenação na URL para que o link seja compartilhável. */
-function writeUrl(query: CatalogQuery, push = false) {
+function writeUrl(query: CatalogQuery, push = false, page = 1) {
   const params = new URLSearchParams();
   if (query.search.trim()) params.set("busca", query.search.trim());
   if (query.category !== ALL_CATEGORIES) params.set("categoria", query.category);
   if (query.sort !== "destaques") params.set("ordem", query.sort);
+  if (page > 1) params.set("pagina", String(page));
   const search = params.toString();
   const next = `${window.location.pathname}${search ? `?${search}` : ""}${window.location.hash}`;
   if (next !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
-    window.history[push ? "pushState" : "replaceState"](window.history.state, "", next);
+    window.history[push ? "pushState" : "replaceState"](null, "", next);
   }
 }
 
@@ -42,15 +50,21 @@ function focusCatalog() {
 
 type StorefrontProps = {
   initial: CatalogQuery;
+  initialPage?: string;
   categories: Category[];
   products: Product[];
   loadFailed: boolean;
 };
 
-export function Storefront({ initial, categories, products, loadFailed }: StorefrontProps) {
+export function Storefront({ initial, initialPage, categories, products, loadFailed }: StorefrontProps) {
   const [search, setSearch] = useState(initial.search);
   const [category, setCategory] = useState<CategoryFilter>(initial.category);
   const [sort, setSort] = useState<SortOrder>(initial.sort);
+  const [requestedPage, setPage] = useState(parsePage(initialPage));
+  function changeSearch(value: string) {
+    setPage(1);
+    setSearch(value);
+  }
   const deferredSearch = useDeferredValue(search);
 
   useEffect(() => {
@@ -58,6 +72,7 @@ export function Storefront({ initial, categories, products, loadFailed }: Storef
       const params = new URLSearchParams(window.location.search);
       const nextCategory = params.get("categoria");
       const nextSort = params.get("ordem");
+      setPage(parsePage(params.get("pagina")));
       setSearch(params.get("busca") ?? "");
       setCategory(isCategoryFilter(nextCategory, categories) ? nextCategory : ALL_CATEGORIES);
       setSort(isSortOrder(nextSort) ? nextSort : "destaques");
@@ -68,7 +83,7 @@ export function Storefront({ initial, categories, products, loadFailed }: Storef
 
   function chooseCategory(next: CategoryFilter) {
     writeUrl({ search: "", category: next, sort }, true);
-    setSearch("");
+    changeSearch("");
     setCategory(next);
     focusCatalog();
   }
@@ -78,10 +93,14 @@ export function Storefront({ initial, categories, products, loadFailed }: Storef
     [products, deferredSearch, category, sort],
   );
 
+  const pageCount = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
+  const page = Math.min(requestedPage, pageCount);
+
   useEffect(() => {
-    const timer = window.setTimeout(() => writeUrl({ search, category, sort }), 300);
+    if (search !== deferredSearch || loadFailed) return;
+    const timer = window.setTimeout(() => writeUrl({ search, category, sort }, false, page), 300);
     return () => window.clearTimeout(timer);
-  }, [search, category, sort]);
+  }, [search, deferredSearch, category, sort, page, requestedPage, loadFailed]);
 
   return (
     <CatalogProvider categories={categories} products={products}>
@@ -95,26 +114,34 @@ export function Storefront({ initial, categories, products, loadFailed }: Storef
       <SiteHeader
         query={search}
         activeCategory={category}
-        onQueryChange={setSearch}
-        onSearchSubmit={(value) => { setSearch(value); focusCatalog(); }}
+        onQueryChange={changeSearch}
+        onSearchSubmit={(value) => { changeSearch(value); focusCatalog(); }}
         onCategorySelect={chooseCategory}
       />
       <main className="flex-1">
         <StoreBanner />
         <StoreBenefits />
         <Catalog
-          results={results}
+          results={results.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)}
+          total={results.length}
+          page={page}
+          pageCount={pageCount}
+          onPageChange={(next) => {
+            writeUrl({ search, category, sort }, true, next);
+            setPage(next);
+            focusCatalog();
+          }}
           loadFailed={loadFailed}
           search={search}
           category={category}
           sort={sort}
           isSearching={search !== deferredSearch}
-          onSearchClear={() => setSearch("")}
-          onCategoryClear={() => { writeUrl({ search, category: ALL_CATEGORIES, sort }, true); setCategory(ALL_CATEGORIES); }}
-          onSortChange={(next) => { writeUrl({ search, category, sort: next }, true); setSort(next); }}
+          onSearchClear={() => changeSearch("")}
+          onCategoryClear={() => { writeUrl({ search, category: ALL_CATEGORIES, sort }, true); setPage(1); setCategory(ALL_CATEGORIES); }}
+          onSortChange={(next) => { writeUrl({ search, category, sort: next }, true); setPage(1); setSort(next); }}
           onReset={() => {
             writeUrl({ search: "", category: ALL_CATEGORIES, sort }, true);
-            setSearch("");
+            changeSearch("");
             setCategory(ALL_CATEGORIES);
           }}
         />

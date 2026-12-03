@@ -18,6 +18,7 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
       categories={catalog.categories}
       products={catalog.products}
       loadFailed={catalog.error}
+      initialPage={first(params.pagina)}
       initial={{
         search: first(params.busca)?.slice(0, 80) ?? "",
         category: isCategoryFilter(category, catalog.categories) ? category : ALL_CATEGORIES,

@@ -1,6 +1,6 @@
 "use client";
 
-import { SearchXIcon, XIcon } from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon, SearchXIcon, XIcon } from "lucide-react";
 import { Label as AriaLabel, type Key } from "react-aria-components";
 
 import { Button, LinkButton } from "@/components/ui/button";
@@ -14,6 +14,10 @@ import { ALL_CATEGORIES, isSortOrder, sortOptions, type CategoryFilter, type Pro
 
 type CatalogProps = {
   results: Product[];
+  total: number;
+  page: number;
+  pageCount: number;
+  onPageChange: (page: number) => void;
   loadFailed: boolean;
   search: string;
   category: CategoryFilter;
@@ -29,8 +33,10 @@ function resultText(count: number) {
   return count === 1 ? "1 produto" : count + " produtos";
 }
 
-export function Catalog({ results, loadFailed, search, category, sort, isSearching, onSearchClear, onCategoryClear, onSortChange, onReset }: CatalogProps) {
+export function Catalog({ results, total, page, pageCount, onPageChange, loadFailed, search, category, sort, isSearching, onSearchClear, onCategoryClear, onSortChange, onReset }: CatalogProps) {
   const { categoryName } = useCatalog();
+  const visiblePages = Math.min(pageCount, 4);
+  const firstPage = Math.max(1, Math.min(page - 1, pageCount - visiblePages + 1));
   const trimmed = search.trim();
   const hasFilters = trimmed !== "" || category !== ALL_CATEGORIES;
 
@@ -44,8 +50,9 @@ export function Catalog({ results, loadFailed, search, category, sort, isSearchi
               {category === ALL_CATEGORIES ? "Todos os produtos" : categoryName(category)}
             </h2>
             <p aria-live="polite" aria-atomic className="mt-2 text-sm text-muted-foreground">
-              <span className="font-semibold text-foreground">{resultText(results.length)}</span>
+              <span className="font-semibold text-foreground">{resultText(total)}</span>
               {trimmed && <> para “{trimmed}”</>}
+              {pageCount > 1 && <> · Página {page} de {pageCount}</>}
             </p>
           </div>
 
@@ -89,6 +96,24 @@ export function Catalog({ results, loadFailed, search, category, sort, isSearchi
             {loadFailed && <Button size="lg" onPress={() => window.location.reload()}>Tentar novamente</Button>}
             {!hasFilters && <LinkButton variant="outline" href={whatsappUrl(storeConfig.whatsappNumber, "Olá, Beco! Quero consultar os suplementos disponíveis na loja.")} target="_blank" rel="noopener noreferrer">Consultar produtos no WhatsApp</LinkButton>}
           </div>
+        )}
+        {pageCount > 1 && (
+          <nav aria-label="Paginação dos produtos" className="mt-8 flex flex-col items-center gap-3 border-t border-border pt-6">
+            <div className="flex items-center gap-1 min-[360px]:gap-2">
+              <Button variant="outline" aria-label="Página anterior" isDisabled={page === 1 || isSearching} onPress={() => onPageChange(page - 1)} className="min-h-11 min-w-11 px-2 sm:px-4">
+                <ChevronLeftIcon aria-hidden /><span className="hidden sm:inline">Anterior</span>
+              </Button>
+              {Array.from({ length: visiblePages }, (_, i) => firstPage + i).map((number) => (
+                <Button key={number} variant={page === number ? "default" : "outline"} aria-current={page === number ? "page" : undefined} aria-label={`Página ${number}`} isDisabled={isSearching} onPress={() => onPageChange(number)} className="size-11 px-0 tabular-nums">
+                  {number}
+                </Button>
+              ))}
+              <Button variant="outline" aria-label="Próxima página" isDisabled={page === pageCount || isSearching} onPress={() => onPageChange(page + 1)} className="min-h-11 min-w-11 px-2 sm:px-4">
+                <span className="hidden sm:inline">Próxima</span><ChevronRightIcon aria-hidden />
+              </Button>
+            </div>
+            <span className="text-sm text-muted-foreground">Página {page} de {pageCount}</span>
+          </nav>
         )}
       </div>
     </section>
