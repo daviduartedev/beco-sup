@@ -12,6 +12,7 @@ import { StoreBanner } from "@/components/store/store-banner";
 import { StoreBenefits } from "@/components/store/store-benefits";
 import {
   ALL_CATEGORIES,
+  cleanText,
   queryCatalog,
   isCategoryFilter,
   isSortOrder,
@@ -73,7 +74,7 @@ export function Storefront({ initial, initialPage, categories, products, loadFai
       const nextCategory = params.get("categoria");
       const nextSort = params.get("ordem");
       setPage(parsePage(params.get("pagina")));
-      setSearch(params.get("busca") ?? "");
+      setSearch(cleanText(params.get("busca")));
       setCategory(isCategoryFilter(nextCategory, categories) ? nextCategory : ALL_CATEGORIES);
       setSort(isSortOrder(nextSort) ? nextSort : "destaques");
     }

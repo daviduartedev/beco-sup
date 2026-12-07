@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getAdminProduct, missingForPublish, requireAdmin, type Availability, type ProductStatus } from "@/lib/admin";
 import { getAuth } from "@/lib/auth";
-import { parsePrice, slugify } from "@/lib/catalog";
+import { cleanText, parsePrice, slugify } from "@/lib/catalog";
 import { database, databaseTransaction } from "@/lib/db";
 import { deletePhotos, uploadPhoto } from "@/lib/storage";
 import { MB } from "@/lib/upload-limits";
@@ -24,7 +24,7 @@ function safeErrorMessage(error: unknown) {
 
 function text(form: FormData, key: string) {
   const value = form.get(key);
-  return typeof value === "string" ? value.trim() : "";
+  return cleanText(value);
 }
 function files(form: FormData, key: string) {
   return form.getAll(key).filter((value): value is File => value instanceof File && value.size > 0);

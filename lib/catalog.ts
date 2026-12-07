@@ -43,9 +43,21 @@ export function isSortOrder(value: unknown): value is SortOrder {
   return sortOptions.some((option) => option.id === value);
 }
 
+/** Texto vazio no lugar de null, undefined ou da palavra "null" vinda da URL ou do banco. */
+export function cleanText(value: unknown): string {
+  if (typeof value !== "string") return "";
+  const text = value.trim();
+  return /^(null|undefined)$/i.test(text) ? "" : text;
+}
+
+/** Como cleanText, mas devolve null para campos opcionais. */
+export function optionalText(value: unknown): string | null {
+  return cleanText(value) || null;
+}
+
 /** Tamanho e sabor que identificam a versão do produto. */
 export function versionLabel(product: Pick<Product, "size" | "flavor">) {
-  return [product.size, product.flavor].filter(Boolean).join(" · ");
+  return [product.size, product.flavor].map(cleanText).filter(Boolean).join(" · ");
 }
 
 const money = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });

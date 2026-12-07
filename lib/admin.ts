@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { getAuth } from "@/lib/auth";
 import { database } from "@/lib/db";
+import { optionalText } from "@/lib/catalog";
 import { readProducts, type ProductRow } from "@/lib/product-data";
 import type { AdminCategory, AdminProduct, Availability } from "@/lib/admin-types";
 
@@ -29,7 +30,7 @@ function toAdminProduct(row: ProductRow): AdminProduct {
   return {
     id: row.id, slug: row.slug, name: row.name, brand: row.brand,
     categoryId: row.category_id, categoryName: row.category_name,
-    size: row.size, flavor: row.flavor, description: row.description,
+    size: optionalText(row.size), flavor: optionalText(row.flavor), description: optionalText(row.description),
     priceCents: row.price_cents, availability: row.availability, status: row.status,
     coverPath: row.cover_path, images: row.images, updatedAt: row.updated_at,
   };

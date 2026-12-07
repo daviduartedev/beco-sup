@@ -1,5 +1,5 @@
 import { Storefront } from "@/components/store/storefront";
-import { ALL_CATEGORIES, isCategoryFilter, isSortOrder } from "@/lib/catalog";
+import { ALL_CATEGORIES, cleanText, isCategoryFilter, isSortOrder } from "@/lib/catalog";
 import { getStoreCatalog } from "@/lib/catalog-data";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -20,7 +20,7 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
       loadFailed={catalog.error}
       initialPage={first(params.pagina)}
       initial={{
-        search: first(params.busca)?.slice(0, 80) ?? "",
+        search: cleanText(first(params.busca)).slice(0, 80),
         category: isCategoryFilter(category, catalog.categories) ? category : ALL_CATEGORIES,
         sort: isSortOrder(sort) ? sort : "destaques",
       }}
