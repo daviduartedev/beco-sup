@@ -92,10 +92,6 @@ export function SiteHeader({ query, activeCategory, onQueryChange, onSearchSubmi
         <div className="mx-auto grid max-w-shop grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 px-gutter py-3 md:flex md:gap-6 md:py-5">
           <a href="/" aria-label="Beco Suplementos, página inicial" className="flex min-h-control shrink-0 items-center gap-2.5 rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring">
             <img src="/brand/beco-logo.png" alt="" width={64} height={64} className="size-12 rounded-md md:size-16" />
-            <span className="flex flex-col leading-none">
-              <span className="font-headline text-xl md:text-3xl">Beco.</span>
-              <span className="mt-1 text-[0.65rem] font-semibold tracking-[0.1em] text-muted-foreground md:text-xs">SUPLEMENTOS</span>
-            </span>
           </a>
 
           <form action="/" method="get" role="search" aria-label="Busca no catálogo" onSubmit={search} className="relative order-last col-span-2 mt-3 min-w-0 w-full md:order-none md:mx-auto md:mt-0 md:max-w-xl md:flex-1">
