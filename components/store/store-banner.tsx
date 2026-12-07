@@ -19,7 +19,7 @@ export function StoreBanner() {
 
         </div>
 
-        <figure className="relative w-32 rotate-2 sm:w-60 md:w-72 lg:w-[22rem]">
+        <figure className="relative w-32 sm:w-60 md:w-72 lg:w-[22rem]">
           <div className="overflow-hidden rounded-2xl border-2 border-ink bg-ink shadow-pop sm:border-[3px]">
             <img
               src="/hero/beco-loja.jpg"
