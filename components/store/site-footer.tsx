@@ -14,6 +14,9 @@ import { ShoppingHelp } from "@/components/store/shopping-help";
 const linkClass =
   "inline-flex min-h-control items-center rounded-sm text-sm text-foreground outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring";
 
+/* O rodapé mostra só as principais categorias; o resto fica em "Outros". */
+const FEATURED_CATEGORIES = 5;
+
 const contactUrl = whatsappUrl(storeConfig.whatsappNumber, "Olá, Beco! Quero tirar uma dúvida.");
 
 function Column({ id, title, children }: { id: string; title: string; children: ReactNode }) {
@@ -30,7 +33,12 @@ function Column({ id, title, children }: { id: string; title: string; children: 
 export function SiteFooter({ onCategoryLink }: { onCategoryLink: (category: CategoryFilter) => void }) {
   const { setOpen } = useCart();
   const { categories } = useCatalog();
-  const links: { id: CategoryFilter; name: string }[] = [{ id: ALL_CATEGORIES, name: "Todos os produtos" }, ...categories];
+  const featured = categories.slice(0, FEATURED_CATEGORIES);
+  const links: { id: CategoryFilter; name: string }[] = [
+    { id: ALL_CATEGORIES, name: "Todos os produtos" },
+    ...featured,
+    ...(categories.length > featured.length ? [{ id: ALL_CATEGORIES, name: "Outros" }] : []),
+  ];
 
   function follow(event: MouseEvent<HTMLAnchorElement>, category: CategoryFilter) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
@@ -41,7 +49,7 @@ export function SiteFooter({ onCategoryLink }: { onCategoryLink: (category: Cate
   return (
     <footer className="theme-ink bg-ink">
       <ShoppingHelp />
-      <div className="mx-auto grid max-w-shop grid-cols-2 gap-x-6 gap-y-10 px-gutter py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+      <div className="mx-auto grid max-w-shop grid-cols-2 gap-x-6 gap-y-10 px-gutter py-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div className="col-span-2 md:col-span-1">
           <img src="/brand/beco-logo.png" alt="Beco Suplementos" width={56} height={56} className="size-14 rounded-md" />
           <p className="mt-4 max-w-56 text-sm leading-relaxed text-muted-foreground">
@@ -53,7 +61,7 @@ export function SiteFooter({ onCategoryLink }: { onCategoryLink: (category: Cate
 
         <Column id="rodape-catalogo" title="Catálogo">
           {links.map((link) => (
-            <li key={link.id}>
+            <li key={`${link.id}-${link.name}`}>
               <a
                 href={link.id === ALL_CATEGORIES ? "/#catalogo" : `/?categoria=${link.id}#catalogo`}
                 onClick={(event) => follow(event, link.id)}
