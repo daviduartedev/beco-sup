@@ -1,14 +1,8 @@
-import { ArrowDownIcon, ArrowUpRightIcon, MessageCircleIcon, StoreIcon, ZapIcon } from "lucide-react";
+import { ArrowDownIcon, ArrowUpRightIcon } from "lucide-react";
 
 import { LinkButton } from "@/components/ui/button";
 import { storeConfig } from "@/lib/store-config";
 import { whatsappUrl } from "@/lib/whatsapp";
-
-const highlights = [
-  { icon: MessageCircleIcon, label: "Pedido pelo WhatsApp" },
-  { icon: StoreIcon, label: "Atendimento da loja" },
-  { icon: ZapIcon, label: "Resposta rápida" },
-];
 
 export function StoreBanner() {
   return (
@@ -52,14 +46,6 @@ export function StoreBanner() {
             </LinkButton>
           </div>
 
-          <ul className="mt-8 hidden flex-wrap gap-x-6 gap-y-2 border-t border-ink/15 pt-5 md:flex" aria-label="Por que comprar na Beco">
-            {highlights.map(({ icon: Icon, label }) => (
-              <li key={label} className="flex items-center gap-2 text-sm font-medium text-ink">
-                <Icon aria-hidden className="size-4" />
-                {label}
-              </li>
-            ))}
-          </ul>
         </div>
 
         <figure className="relative w-32 rotate-2 sm:w-60 md:w-72 lg:w-[22rem]">
@@ -74,9 +60,6 @@ export function StoreBanner() {
               className="aspect-[20/21] size-full object-cover object-top"
             />
           </div>
-          <figcaption className="tag-ink absolute -bottom-3 -left-3 hidden -rotate-3 px-3 py-1.5 text-sm font-semibold shadow-pop sm:inline-flex">
-            Loja física · atendimento de verdade
-          </figcaption>
         </figure>
       </div>
     </section>
