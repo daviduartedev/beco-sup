@@ -1,9 +1,3 @@
-import { ArrowDownIcon, ArrowUpRightIcon } from "lucide-react";
-
-import { LinkButton } from "@/components/ui/button";
-import { storeConfig } from "@/lib/store-config";
-import { whatsappUrl } from "@/lib/whatsapp";
-
 export function StoreBanner() {
   return (
     <section aria-labelledby="banner-beco-titulo" className="theme-yellow bg-hero relative isolate overflow-hidden">
@@ -22,29 +16,6 @@ export function StoreBanner() {
           <p className="mt-5 hidden max-w-md text-base leading-relaxed text-ink/85 sm:block lg:text-lg">
             Whey, creatina, pré-treino e muito mais. Escolha seus suplementos e conte com o atendimento da nossa loja.
           </p>
-
-          <div className="mt-6 flex flex-wrap items-center gap-3 sm:mt-8">
-            <LinkButton
-              href={whatsappUrl(storeConfig.whatsappNumber, "Olá, Beco! Vim pelo site e quero conhecer os suplementos da loja.")}
-              target="_blank"
-              rel="noopener noreferrer"
-              variant="ink"
-              size="lg"
-              className="gap-2 px-4 text-sm shadow-glow sm:px-6 sm:text-base"
-            >
-              Fale com a Beco
-              <ArrowUpRightIcon aria-hidden className="size-4" />
-            </LinkButton>
-            <LinkButton
-              href="#catalogo"
-              variant="ghost"
-              size="lg"
-              className="hidden gap-2 px-4 text-base text-ink hover:bg-ink/10 sm:inline-flex"
-            >
-              Ver produtos
-              <ArrowDownIcon aria-hidden className="size-4" />
-            </LinkButton>
-          </div>
 
         </div>
 
